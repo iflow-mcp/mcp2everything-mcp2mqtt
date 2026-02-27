@@ -234,7 +234,7 @@ async def handle_list_tools() -> List[types.Tool]:
                     "required": [
                         param["name"]
                         for param in tool_config.parameters
-                        if param.get("required", False)
+                        if param.get('required', False)
                     ]
                 }
             )
@@ -329,9 +329,20 @@ async def main(config_name: str = None) -> None:
     """Run the MCP server."""
     try:
         # 加载配置
-        config_path = config_name if config_name else "config.yaml"
+        if config_name == "default" or config_name is None:
+            config_path = "config.yaml"
+        else:
+            config_path = f"{config_name}_config.yaml"
+        
+        # 如果相对路径不存在，尝试从包的安装目录查找
         if not os.path.isfile(config_path):
-            config_path = os.path.join(os.path.dirname(__file__), '..', '..', 'config.yaml')
+            package_dir = os.path.dirname(__file__)
+            config_path = os.path.join(package_dir, config_path)
+        
+        # 如果还是不存在，尝试从包的上级目录查找
+        if not os.path.isfile(config_path):
+            package_dir = os.path.dirname(__file__)
+            config_path = os.path.join(package_dir, '..', '..', config_path)
         
         logger.info(f"Loading configuration from {config_path}")
         if not os.path.isfile(config_path):
